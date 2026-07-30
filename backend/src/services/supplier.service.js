@@ -58,6 +58,8 @@ async function createSupplier(organizationId, payload) {
 }
 
 async function updateSupplier(organizationId, supplierId, payload) {
+  const existing = await prisma.supplier.findFirst({ where: { id: supplierId, organizationId } })
+  if (!existing) throw Object.assign(new Error('Supplier not found'), { status: 404 })
   return prisma.supplier.update({
     where: { id: supplierId },
     data: {

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useCallback } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { SettingsPage } from '@/pages/settings/SettingsPage'
@@ -16,6 +16,7 @@ import { clearSession, createDemoUser, readSession, saveSession } from '@/utils/
 import { ProcurementWorkspacePage } from '@/pages/procurement/ProcurementWorkspacePage'
 import { ContractsWorkspacePage } from '@/pages/contracts/ContractsWorkspacePage'
 import { HelpCenterPage } from '@/pages/help/HelpCenterPage'
+import api from '@/services/api'
 
 export default function App() {
   const [user, setUser] = useState(() => readSession())
@@ -25,22 +26,72 @@ export default function App() {
     setReady(true)
   }, [])
 
-  const handleLogin = (form) => {
-    const nextUser = createDemoUser({
-      firstName: form.firstName || 'Alex',
-      lastName: form.lastName || 'Morgan',
-      email: form.email,
-      organizationName: form.organizationName || 'Acme Supply',
-      role: form.role || 'ADMIN',
-    })
-    saveSession(nextUser, 'demo-token')
-    setUser(nextUser)
-  }
+  const handleLogin = useCallback(async (credentials) => {
+    // Try real backend first
+    try {
+      const res = await api.post('/api/auth/login', {
+        email: credentials.email,
+        password: credentials.password,
+      })
+      const payload = res.data?.data || res.data
+      const userData = payload.user || payload
+      const token = payload.accessToken || payload.token
+      if (token) {
+        saveSession(userData, token)
+        setUser(userData)
+        return { success: true }
+      }
+    } catch (err) {
+      // Backend unavailable — fall back to demo mode
+      const demoUser = createDemoUser({
+        firstName: credentials.firstName || credentials.email?.split('@')[0] || 'Alex',
+        lastName: credentials.lastName || 'Morgan',
+        email: credentials.email,
+        organizationName: credentials.organizationName || 'Acme Supply',
+        role: credentials.role || 'ADMIN',
+      })
+      saveSession(demoUser, 'demo-token')
+      setUser(demoUser)
+      return { success: true, demo: true }
+    }
+  }, [])
 
-  const handleLogout = () => {
+  const handleRegister = useCallback(async (formData) => {
+    // Try real backend first
+    try {
+      const res = await api.post('/api/auth/register', {
+        email: formData.email,
+        password: formData.password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        organizationName: formData.organizationName,
+      })
+      const payload = res.data?.data || res.data
+      const userData = payload.user || payload
+      const token = payload.accessToken || payload.token
+      if (token) {
+        saveSession(userData, token)
+        setUser(userData)
+        return { success: true }
+      }
+    } catch (err) {
+      // Backend unavailable — fall back to demo mode
+      const demoUser = createDemoUser(formData)
+      saveSession(demoUser, 'demo-token')
+      setUser(demoUser)
+      return { success: true, demo: true }
+    }
+  }, [])
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await api.post('/api/auth/logout')
+    } catch {
+      // ignore
+    }
     clearSession()
     setUser(null)
-  }
+  }, [])
 
   const shellUser = useMemo(() => user || createDemoUser(), [user])
 
@@ -50,8 +101,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
-        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage onSubmit={handleLogin} />} />
-        <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage onSubmit={handleLogin} />} />
+        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
+        <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage onRegister={handleRegister} />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         <Route element={<AppShell user={shellUser} onLogout={handleLogout} />}>

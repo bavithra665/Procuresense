@@ -33,4 +33,35 @@ async function createProcurement(organizationId, userId, payload) {
   })
 }
 
-module.exports = { listProcurements, createProcurement }
+async function getProcurement(organizationId, procurementId) {
+  return prisma.procurement.findFirst({
+    where: { id: procurementId, organizationId },
+    include: { supplier: true, createdBy: true, lineItems: true },
+  })
+}
+
+async function updateProcurement(organizationId, procurementId, payload) {
+  const existing = await prisma.procurement.findFirst({ where: { id: procurementId, organizationId } })
+  if (!existing) throw Object.assign(new Error('Procurement not found'), { status: 404 })
+  return prisma.procurement.update({
+    where: { id: procurementId },
+    data: {
+      ...(payload.title ? { title: payload.title } : {}),
+      ...(payload.description !== undefined ? { description: payload.description } : {}),
+      ...(payload.category !== undefined ? { category: payload.category } : {}),
+      ...(payload.status ? { status: payload.status } : {}),
+      ...(payload.estimatedValue !== undefined ? { estimatedValue: payload.estimatedValue } : {}),
+      ...(payload.actualValue !== undefined ? { actualValue: payload.actualValue } : {}),
+      ...(payload.supplierId !== undefined ? { supplierId: payload.supplierId } : {}),
+      ...(payload.requiredBy ? { requiredBy: new Date(payload.requiredBy) } : {}),
+    },
+  })
+}
+
+async function deleteProcurement(organizationId, procurementId) {
+  const existing = await prisma.procurement.findFirst({ where: { id: procurementId, organizationId } })
+  if (!existing) throw Object.assign(new Error('Procurement not found'), { status: 404 })
+  return prisma.procurement.delete({ where: { id: procurementId } })
+}
+
+module.exports = { listProcurements, createProcurement, getProcurement, updateProcurement, deleteProcurement }

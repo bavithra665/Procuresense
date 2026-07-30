@@ -50,6 +50,8 @@ app.use('/api/analytics', require('./routes/analytics.routes'))
 app.use('/api/recommendations', require('./routes/recommendation.routes'))
 app.use('/api/predictions', require('./routes/prediction.routes'))
 app.use('/api/reports', require('./routes/report.routes'))
+app.use('/api/contracts', require('./routes/contracts.routes'))
+app.use('/api/notifications', require('./routes/notifications.routes'))
 
 // ─── 404 ──────────────────────────────────────────────────────────────────────
 app.use((_req, res) => {

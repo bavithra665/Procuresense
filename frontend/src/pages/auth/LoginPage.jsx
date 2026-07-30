@@ -1,25 +1,35 @@
 import { useState } from 'react'
-import { ArrowRight, Mail, Lock } from 'lucide-react'
+import { ArrowRight, Mail, Lock, AlertCircle } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Field, Input } from '@/components/ui/input'
 
-export function LoginPage({ onSubmit }) {
+export function LoginPage({ onLogin }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({ email: '', password: '' })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    onSubmit?.({
-      email: form.email,
-      password: form.password,
-      firstName: 'Alex',
-      lastName: 'Morgan',
-      organizationName: 'Acme Supply',
-      role: 'ADMIN',
-    })
-    navigate('/dashboard')
+    if (!form.email || !form.password) {
+      setError('Please enter your email and password.')
+      return
+    }
+    setError('')
+    setLoading(true)
+    try {
+      await onLogin?.({
+        email: form.email,
+        password: form.password,
+      })
+      navigate('/dashboard')
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Login failed. Please check your credentials.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -36,25 +46,48 @@ export function LoginPage({ onSubmit }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
             <Field label="Work email" required>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-9" placeholder="alex@acme.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                <Input
+                  className="pl-9"
+                  placeholder="alex@acme.com"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  disabled={loading}
+                />
               </div>
             </Field>
             <Field label="Password" required>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-9" type="password" placeholder="Enter your password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                <Input
+                  className="pl-9"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  disabled={loading}
+                />
               </div>
             </Field>
             <div className="flex items-center justify-between text-sm">
               <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
               <Link to="/register" className="text-muted-foreground hover:text-foreground">Create account</Link>
             </div>
-            <Button className="w-full" size="lg" type="submit">
-              Sign in <ArrowRight className="h-4 w-4" />
+            <Button className="w-full" size="lg" type="submit" disabled={loading}>
+              {loading ? 'Signing in…' : (<>Sign in <ArrowRight className="h-4 w-4" /></>)}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              Demo: <span className="font-medium">alex@acme.com</span> / <span className="font-medium">demo1234</span>
+            </p>
           </form>
         </CardContent>
       </Card>
