@@ -1,1 +1,17 @@
-'use strict'\r\n\r\nconst express = require('express')\r\nconst { list, stats, getById, create, update, remove } = require('../controllers/contracts.controller')\r\nconst { authenticate, authorize } = require('../middleware/auth.middleware')\r\n\r\nconst router = express.Router()\r\n\r\nrouter.get('/stats', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), stats)\r\nrouter.get('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), list)\r\nrouter.get('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), getById)\r\nrouter.post('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER'), create)\r\nrouter.put('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER'), update)\r\nrouter.delete('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), remove)\r\n\r\nmodule.exports = router\r\n
+'use strict'
+
+const express = require('express')
+const { list, stats, getById, create, update, remove } = require('../controllers/contracts.controller')
+const { authenticate, authorize } = require('../middleware/auth.middleware')
+
+const router = express.Router()
+
+router.get('/stats', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), stats)
+router.get('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), list)
+router.get('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER', 'ANALYST', 'VIEWER'), getById)
+router.post('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER'), create)
+router.put('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'PROCUREMENT_MANAGER'), update)
+router.delete('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), remove)
+
+module.exports = router
+

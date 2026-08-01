@@ -1,1 +1,14 @@
-'use strict'\r\n\r\nconst express = require('express')\r\nconst { list, readOne, readAll } = require('../controllers/notifications.controller')\r\nconst { authenticate } = require('../middleware/auth.middleware')\r\n\r\nconst router = express.Router()\r\n\r\nrouter.get('/', authenticate, list)\r\nrouter.patch('/:id/read', authenticate, readOne)\r\nrouter.patch('/read-all', authenticate, readAll)\r\n\r\nmodule.exports = router\r\n
+'use strict'
+
+const express = require('express')
+const { list, readOne, readAll } = require('../controllers/notifications.controller')
+const { authenticate } = require('../middleware/auth.middleware')
+
+const router = express.Router()
+
+router.get('/', authenticate, list)
+router.patch('/:id/read', authenticate, readOne)
+router.patch('/read-all', authenticate, readAll)
+
+module.exports = router
+

@@ -6,6 +6,7 @@ import { LandingPage } from '@/pages/landing/LandingPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { SuppliersPage } from '@/pages/suppliers/SuppliersPage'
 import { AnalyticsPage } from '@/pages/analytics/AnalyticsPage'
@@ -104,6 +105,7 @@ export default function App() {
         <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage onRegister={handleRegister} />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<AppShell user={shellUser} onLogout={handleLogout} />}>
           <Route index element={<Navigate to="/dashboard" replace />} />

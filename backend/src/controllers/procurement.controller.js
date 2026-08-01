@@ -1,1 +1,43 @@
-'use strict'\r\n\r\nconst { listProcurements, createProcurement, getProcurement, updateProcurement, deleteProcurement } = require('../services/procurement.service')\r\nconst { sendSuccess, sendError } = require('../utils/response')\r\n\r\nasync function list(req, res, next) {\r\n  try {\r\n    const procurements = await listProcurements(req.user.organizationId, req.query)\r\n    return sendSuccess(res, procurements, 'Procurements fetched')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function create(req, res, next) {\r\n  try {\r\n    const procurement = await createProcurement(req.user.organizationId, req.user.id || req.user.sub, req.body)\r\n    return sendSuccess(res, procurement, 'Procurement created', 201)\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function getById(req, res, next) {\r\n  try {\r\n    const procurement = await getProcurement(req.user.organizationId, req.params.id)\r\n    if (!procurement) return sendError(res, 'Procurement not found', 404)\r\n    return sendSuccess(res, procurement, 'Procurement fetched')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function update(req, res, next) {\r\n  try {\r\n    const procurement = await updateProcurement(req.user.organizationId, req.params.id, req.body)\r\n    return sendSuccess(res, procurement, 'Procurement updated')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function remove(req, res, next) {\r\n  try {\r\n    await deleteProcurement(req.user.organizationId, req.params.id)\r\n    return sendSuccess(res, null, 'Procurement deleted')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nmodule.exports = { list, create, getById, update, remove }\r\n
+'use strict'
+
+const { listProcurements, createProcurement, getProcurement, updateProcurement, deleteProcurement } = require('../services/procurement.service')
+const { sendSuccess, sendError } = require('../utils/response')
+
+async function list(req, res, next) {
+  try {
+    const procurements = await listProcurements(req.user.organizationId, req.query)
+    return sendSuccess(res, procurements, 'Procurements fetched')
+  } catch (error) { next(error) }
+}
+
+async function create(req, res, next) {
+  try {
+    const procurement = await createProcurement(req.user.organizationId, req.user.id || req.user.sub, req.body)
+    return sendSuccess(res, procurement, 'Procurement created', 201)
+  } catch (error) { next(error) }
+}
+
+async function getById(req, res, next) {
+  try {
+    const procurement = await getProcurement(req.user.organizationId, req.params.id)
+    if (!procurement) return sendError(res, 'Procurement not found', 404)
+    return sendSuccess(res, procurement, 'Procurement fetched')
+  } catch (error) { next(error) }
+}
+
+async function update(req, res, next) {
+  try {
+    const procurement = await updateProcurement(req.user.organizationId, req.params.id, req.body)
+    return sendSuccess(res, procurement, 'Procurement updated')
+  } catch (error) { next(error) }
+}
+
+async function remove(req, res, next) {
+  try {
+    await deleteProcurement(req.user.organizationId, req.params.id)
+    return sendSuccess(res, null, 'Procurement deleted')
+  } catch (error) { next(error) }
+}
+
+module.exports = { list, create, getById, update, remove }
+

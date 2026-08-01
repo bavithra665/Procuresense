@@ -1,1 +1,31 @@
-'use strict'\r\n\r\nconst { listNotifications, markRead, markAllRead } = require('../services/notifications.service')\r\nconst { sendSuccess } = require('../utils/response')\r\n\r\nasync function list(req, res, next) {\r\n  try {\r\n    const userId = req.user.id || req.user.sub || 'user-demo-admin'\r\n    const notifications = await listNotifications(req.user.organizationId, userId)\r\n    return sendSuccess(res, notifications, 'Notifications fetched')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function readOne(req, res, next) {\r\n  try {\r\n    const userId = req.user.id || req.user.sub || 'user-demo-admin'\r\n    const notif = await markRead(req.user.organizationId, userId, req.params.id)\r\n    return sendSuccess(res, notif, 'Notification marked as read')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nasync function readAll(req, res, next) {\r\n  try {\r\n    const userId = req.user.id || req.user.sub || 'user-demo-admin'\r\n    await markAllRead(req.user.organizationId, userId)\r\n    return sendSuccess(res, null, 'All notifications marked as read')\r\n  } catch (error) { next(error) }\r\n}\r\n\r\nmodule.exports = { list, readOne, readAll }\r\n
+'use strict'
+
+const { listNotifications, markRead, markAllRead } = require('../services/notifications.service')
+const { sendSuccess } = require('../utils/response')
+
+async function list(req, res, next) {
+  try {
+    const userId = req.user.id || req.user.sub || 'user-demo-admin'
+    const notifications = await listNotifications(req.user.organizationId, userId)
+    return sendSuccess(res, notifications, 'Notifications fetched')
+  } catch (error) { next(error) }
+}
+
+async function readOne(req, res, next) {
+  try {
+    const userId = req.user.id || req.user.sub || 'user-demo-admin'
+    const notif = await markRead(req.user.organizationId, userId, req.params.id)
+    return sendSuccess(res, notif, 'Notification marked as read')
+  } catch (error) { next(error) }
+}
+
+async function readAll(req, res, next) {
+  try {
+    const userId = req.user.id || req.user.sub || 'user-demo-admin'
+    await markAllRead(req.user.organizationId, userId)
+    return sendSuccess(res, null, 'All notifications marked as read')
+  } catch (error) { next(error) }
+}
+
+module.exports = { list, readOne, readAll }
+

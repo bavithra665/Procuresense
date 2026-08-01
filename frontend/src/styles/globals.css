@@ -1,5 +1,5 @@
 /* ─── Google Fonts ─────────────────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,53 +8,35 @@
 /* ─── Design Tokens ─────────────────────────────────────────────────────────── */
 @layer base {
   :root {
-    /* Brand */
-    --brand-primary:   178 79% 41%;   /* #17bfb7 */
-    --brand-secondary: 177 93% 25%;   /* #047a74 */
-
-    /* Surfaces */
-    --background:      0 0% 100%;
-    --foreground:      220 20% 10%;
-
-    --card:            0 0% 100%;
-    --card-foreground: 220 20% 10%;
-
-    --popover:         0 0% 100%;
-    --popover-foreground: 220 20% 10%;
-
-    /* Primary = brand teal */
-    --primary:         178 79% 41%;
+    --primary: 214 82% 54%;   /* #2563EB */
     --primary-foreground: 0 0% 100%;
-    --primary-hover:   177 93% 25%;
-    --primary-light:   178 79% 95%;
+    --primary-hover: 215 84% 47%;
+    --primary-light: 210 100% 96%;
 
-    /* Secondary = neutral */
-    --secondary:       220 14% 96%;
-    --secondary-foreground: 220 20% 20%;
+    --brand-secondary: 174 93% 24%; /* #0F766E */
+    --secondary: 174 93% 24%; /* #0F766E */
+    --secondary-foreground: 0 0% 100%;
 
-    /* Muted */
-    --muted:           220 14% 96%;
-    --muted-foreground: 220 10% 52%;
+    --background: 0 0% 100%;
+    --foreground: 214 16% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 214 16% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 16% 18%;
 
-    /* Accent */
-    --accent:          178 79% 95%;
-    --accent-foreground: 177 93% 25%;
+    --muted: 210 35% 96%;
+    --muted-foreground: 214 18% 52%;
 
-    /* Destructive */
-    --destructive:     0 84% 60%;
+    --border: 214 71% 91%;
+    --input: 214 71% 91%;
+    --ring: 214 89% 59%;
+
+    --destructive: 354 70% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders & Inputs */
-    --border:          220 13% 91%;
-    --input:           220 13% 91%;
-    --ring:            178 79% 41%;
-
-    /* Radius */
     --radius: 16px;
-
-    /* Sidebar */
-    --sidebar-width: 256px;
-    --navbar-height: 64px;
+    --sidebar-width: 260px;
+    --navbar-height: 72px;
   }
 }
 
@@ -73,8 +55,10 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
   }
 
   h1 { @apply text-5xl font-bold tracking-tight text-foreground; }
@@ -207,9 +191,9 @@
   .transition-base { @apply transition-all duration-200 ease-in-out; }
 
   /* Brand text */
-  .text-brand { color: #17bfb7; }
-  .text-brand-dark { color: #047a74; }
-  .bg-brand { background-color: #17bfb7; }
-  .bg-brand-dark { background-color: #047a74; }
-  .border-brand { border-color: #17bfb7; }
+  .text-brand { color: #2563eb; }
+  .text-brand-dark { color: #0f766e; }
+  .bg-brand { background-color: #2563eb; }
+  .bg-brand-dark { background-color: #0f766e; }
+  .border-brand { border-color: #2563eb; }
 }
